@@ -1,0 +1,547 @@
+/* =========================================================
+   Portfolio — Ignacio Blanche Soria
+   Estética: papel blanco, cartas tiradas, tipografía sobria.
+   ========================================================= */
+
+:root {
+  --paper: #f5f1ea; /* ocre muy claro, calidez apenas perceptible */
+  --ink: #1b1a17;
+  --ink-soft: #6b675f;
+  --card-w: clamp(220px, 30vw, 360px);
+  --card-h: calc(var(--card-w) * 1.3);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Fondo de papel ---------- */
+.paper-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--paper);
+}
+
+/* Textura de papel arrugado generada por CSS (turbulencia SVG) — claramente visible.
+   Clave: el ruido se dessatura (feColorMatrix saturate 0) y se le sube el contraste
+   (feComponentTransfer), y se mezcla en multiply para leerse como fibras/sombras de papel. */
+.paper-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.275; /* la mitad del 0.55 anterior */
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.8' intercept='-0.25'/%3E%3CfeFuncG type='linear' slope='1.8' intercept='-0.25'/%3E%3CfeFuncB type='linear' slope='1.8' intercept='-0.25'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 320px 320px;
+}
+
+/* ---------- Logo / brand >IBS< ---------- */
+.brand {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 100; /* siempre por encima de las cartas */
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  font-family: "Fira Code", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: clamp(3rem, 12vw, 9rem);
+  line-height: 1;
+  color: #1a1a1a;
+  white-space: nowrap;
+  pointer-events: none;
+  /* sube centrado horizontalmente; el origen center-top mantiene el centrado al achicar */
+  transform-origin: center top;
+  transform: translate(-50%, -50%);
+  /* posición/escala/brackets se interpolan por JS; las transiciones suavizan cada paso de scroll */
+  transition: transform 0.7s var(--ease), top 0.7s var(--ease),
+    left 0.7s var(--ease), opacity 0.5s var(--ease);
+}
+
+.brand__name {
+  display: inline-block;
+}
+
+/* Estado instantáneo (recarga estando scrolleado): sin transiciones ni animaciones */
+.no-anim,
+.no-anim * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.brand__bracket {
+  display: inline-block;
+  transition: transform 0.7s var(--ease), opacity 0.6s var(--ease);
+}
+
+/* ---------- Subtítulo de la pantalla inicial ---------- */
+.intro-sub {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 99;
+  transform: translate(-50%, calc(-50% + clamp(3.5rem, 9vw, 7rem)));
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 0.8rem;
+  letter-spacing: 0.32em;
+  text-transform: lowercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease);
+}
+
+/* ---------- Texto anclado ---------- */
+.anchor {
+  position: fixed;
+  left: 50%;
+  bottom: 8vh;
+  transform: translateX(-50%);
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+
+.anchor__name {
+  font-family: "Syne", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.anchor__meta {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.anchor__sep {
+  margin: 0 0.5em;
+  opacity: 0.5;
+}
+
+/* fade del texto al cambiar de carta */
+.anchor.is-swapping {
+  opacity: 0;
+}
+
+/* ---------- Imagen fantasma (hover) — cubre la pantalla, por debajo de las cartas ---------- */
+.ghost {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* menor que el stage de cartas (z-index 2): queda por debajo */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+
+.ghost.is-visible {
+  opacity: 0.23; /* +0.08 sobre el 0.15 anterior */
+}
+
+.ghost__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  /* fade hacia los bordes: gradiente radial hacia transparente */
+  -webkit-mask-image: radial-gradient(circle at center, #000 28%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 28%, transparent 72%);
+}
+
+/* ---------- Flechas de navegación (discretas, carácter > rotado) ---------- */
+.nav-arrow {
+  position: fixed;
+  left: 50%;
+  bottom: 4.5vh;
+  transform: translateX(-50%);
+  z-index: 60;
+  border: none;
+  background: none;
+  padding: 0.4rem 0.9rem;
+  font-family: "Fira Code", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #888;
+  cursor: pointer;
+  transition: opacity 0.4s var(--ease), color 0.3s var(--ease);
+}
+
+.nav-arrow:hover {
+  color: var(--ink);
+}
+
+.nav-arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* el carácter > rotado: 90° apunta abajo, -90° apunta arriba */
+.nav-arrow__chev {
+  display: inline-block;
+}
+
+.nav-arrow--down .nav-arrow__chev {
+  transform: rotate(90deg);
+}
+
+.nav-arrow--up .nav-arrow__chev {
+  transform: rotate(-90deg);
+}
+
+/* ---------- Stage de cartas ---------- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  transition: opacity 0.4s var(--ease);
+}
+
+/* al bajar hacia la sección inferior, el stage y su UI se desvanecen */
+body.is-scrolled .stage,
+body.is-scrolled .anchor,
+body.is-scrolled .ghost {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cards {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  /* posición de reposo: centrada con offset random aplicado via JS (--x/--y) */
+  transform: translate(calc(-50% + var(--x, 0px)), calc(120vh))
+    translateZ(0);
+  opacity: 0;
+  background: #ddd no-repeat center / cover;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.9s var(--ease), opacity 0.6s var(--ease),
+    filter 0.5s var(--ease);
+  will-change: transform, opacity;
+  filter: grayscale(100%);
+  pointer-events: none; /* por defecto ninguna carta es interactiva */
+}
+
+/* carta ya apilada en su sitio */
+.card.is-stacked {
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
+  opacity: 1;
+}
+
+/* solo la carta del tope del stack es hoverable */
+.card.is-top {
+  pointer-events: auto;
+}
+
+/* hover: color completo */
+.card.is-top:hover {
+  filter: grayscale(0%);
+  z-index: 50 !important;
+}
+
+/* ---------- "Ver proyecto →" dentro de la carta activa ---------- */
+.card-cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.4rem 1.2rem 1.1rem;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  color: #fff;
+  text-align: center;
+  /* scrim sutil para legibilidad sobre la foto, sin destacar demasiado */
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.42),
+    rgba(0, 0, 0, 0)
+  );
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.card.is-top:hover .card-cta {
+  opacity: 1;
+}
+
+.card-cta__arrow {
+  display: inline-block;
+  margin-left: 0.4em;
+  transition: transform 0.3s var(--ease);
+}
+
+.card-cta:hover .card-cta__arrow {
+  transform: translateX(4px);
+}
+
+/* ---------- Descripción del proyecto al hover (a un lado de la carta) ---------- */
+/* Las cartas se apilan centradas con offset de hasta ±150px y media carta de ancho.
+   El borde derecho máximo del pilón es ~50% + 330px; anclamos la descripción más
+   a la derecha (50% + 360px) para que nunca colisione con ninguna carta. */
+.card-desc {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + 360px);
+  right: 3vw;
+  z-index: 7;
+  transform: translateY(-50%);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 0.86rem;
+  line-height: 2; /* mucho aire */
+  letter-spacing: 0.03em;
+  color: #1a1a1a;
+  white-space: pre-line; /* respeta los saltos de línea de la descripción */
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease);
+}
+
+.card-desc.is-visible {
+  opacity: 1;
+}
+
+/* sin espacio lateral suficiente: la descripción pasa debajo del pilón de cartas */
+@media (max-width: 1100px) {
+  .card-desc {
+    top: auto;
+    bottom: 6vh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: 80vw;
+    text-align: center;
+  }
+}
+
+/* ---------- Footer (scroll liberado) ---------- */
+.footer {
+  position: relative;
+  z-index: 10; /* por encima de las capas fijas para que los links sean clickeables */
+  margin-top: 100vh; /* deja pasar el stage fijo encima al inicio */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3rem, 9vh, 6rem);
+  /* sin fondo opaco: deja ver la textura de papel fija (consistente en todo el sitio) */
+  background: transparent;
+  text-align: center;
+  padding: 16vh 8vw;
+}
+
+.footer__quote {
+  font-family: "Syne", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 5vw, 3.75rem);
+  line-height: 1.22;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+}
+
+.footer__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+}
+
+.footer__name {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1.1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.footer__role,
+.footer__loc {
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.footer__contact {
+  margin-top: 1.6rem;
+}
+
+.footer__contact a,
+.footer__behance a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: border-color 0.3s var(--ease), opacity 0.3s var(--ease);
+}
+
+.footer__contact a:hover,
+.footer__behance a:hover {
+  border-bottom-color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.footer__sep {
+  margin: 0 0.7em;
+  opacity: 0.4;
+}
+
+.footer__behance {
+  margin-top: 1.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.footer__behance a {
+  color: var(--ink-soft);
+}
+
+/* =========================================================
+   Páginas de galería por proyecto (proyectos/[slug].html)
+   ========================================================= */
+.project-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(4rem, 10vh, 8rem) 6vw 12vh;
+}
+
+.project-back {
+  display: inline-block;
+  margin-bottom: clamp(3rem, 8vh, 6rem);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.project-back:hover {
+  color: var(--ink);
+}
+
+.project-back__arrow {
+  display: inline-block;
+  margin-right: 0.5em;
+  transition: transform 0.3s var(--ease);
+}
+
+.project-back:hover .project-back__arrow {
+  transform: translateX(-4px);
+}
+
+.project-head {
+  margin-bottom: clamp(3rem, 8vh, 6rem);
+  max-width: 60ch;
+}
+
+.project-head__name {
+  font-family: "Syne", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.project-head__meta {
+  margin-top: 0.9rem;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.project-head__meta span {
+  margin: 0 0.5em;
+  opacity: 0.5;
+}
+
+.project-head__desc {
+  margin-top: 1.8rem;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: #1a1a1a;
+  white-space: pre-line;
+}
+
+/* grid de imágenes limpio; se adapta al número real de imágenes existentes */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: clamp(1.2rem, 3vw, 2.4rem);
+}
+
+.project-grid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #e9e6df;
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .ghost,
+  .anchor,
+  .brand,
+  .brand__bracket,
+  .intro-sub,
+  .card-cta,
+  .card-desc {
+    transition-duration: 0.01ms;
+  }
+}

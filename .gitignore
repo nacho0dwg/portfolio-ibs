@@ -1,0 +1,9 @@
+# API keys y configuración local
+.env
+*.env
+settings.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/

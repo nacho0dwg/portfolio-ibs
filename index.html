@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ignacio Blanche Soria — Portfolio</title>
+  <meta name="description" content="Portfolio de arquitectura y visualización arquitectónica de Ignacio Blanche Soria." />
+
+  <!-- Tipografías: Fira Code (logo), Syne (títulos), Archivo (metadata/descripciones) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&family=Syne:wght@400;500&family=Archivo:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <!-- Textura de papel de fondo (CSS genera el grain como fallback) -->
+  <div class="paper-bg" aria-hidden="true"></div>
+
+  <!-- Logo / brand: >IBS< grande en intro, migra a navbar con el scroll -->
+  <header class="brand" aria-label="Ignacio Blanche Soria">
+    <span class="brand__bracket brand__bracket--left" aria-hidden="true">&gt;</span>
+    <span class="brand__name">IBS</span>
+    <span class="brand__bracket brand__bracket--right" aria-hidden="true">&lt;</span>
+  </header>
+
+  <!-- Subtítulo de la pantalla inicial, debajo del >IBS< grande -->
+  <p class="intro-sub" aria-hidden="true">portfolio académico — profesional</p>
+
+  <!-- Imagen fantasma (hover): cubre la pantalla, por debajo de las cartas -->
+  <div class="ghost" aria-hidden="true">
+    <img class="ghost__img" alt="" />
+  </div>
+
+  <!-- Texto anclado: nombre, año y categoría del proyecto actual -->
+  <div class="anchor" aria-live="polite">
+    <h1 class="anchor__name"></h1>
+    <p class="anchor__meta">
+      <span class="anchor__year"></span>
+      <span class="anchor__sep">·</span>
+      <span class="anchor__category"></span>
+    </p>
+  </div>
+
+  <!-- Flechas de navegación discretas (carácter > rotado, tipografía del logo) -->
+  <button class="nav-arrow nav-arrow--down" type="button" aria-label="Ir al pie de página">
+    <span class="nav-arrow__chev" aria-hidden="true">&gt;</span>
+  </button>
+  <button class="nav-arrow nav-arrow--up is-hidden" type="button" aria-label="Volver arriba">
+    <span class="nav-arrow__chev" aria-hidden="true">&gt;</span>
+  </button>
+
+  <!-- Zona de apilado de cartas -->
+  <main class="stage" id="stage">
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <!-- Footer: aparece una vez liberado el scroll -->
+  <footer class="footer" id="footer">
+    <p class="footer__quote">Proyectar es habitar.<br />Habitar es proyectar.</p>
+
+    <div class="footer__info">
+      <p class="footer__name">Ignacio Blanche Soria</p>
+      <p class="footer__role"><span style="font-weight: 700">Arquitectura</span> · Visualización arquitectónica</p>
+      <p class="footer__loc"><span style="font-weight: 700">Córdoba</span>, Argentina</p>
+
+      <p class="footer__contact">
+        <a href="mailto:ibsestudio@gmail.com">ibsestudio@gmail.com</a>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <a href="tel:+543804212785">+54 380 421 2785</a>
+      </p>
+
+      <p class="footer__behance">
+        <a href="https://www.behance.net/blancheignacio" target="_blank" rel="noopener noreferrer">Behance</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="data/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
