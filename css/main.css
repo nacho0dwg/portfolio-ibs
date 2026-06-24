@@ -361,16 +361,33 @@ body.is-scrolled .ghost {
     --card-w: 58vw; /* las cartas ocupan ~58% del ancho (rango 55–65%) */
   }
 
-  /* una sola columna apilada a la izquierda; el lado derecho queda libre */
+  /* columna única a la izquierda, anclada arriba para el stack */
   .card {
+    top: 14vh;
     left: 5vw;
-    /* estado inicial (abajo) sin offset X para que no se corte */
-    transform: translate(0, 120vh) translateZ(0);
+    /* estado inicial: fuera de pantalla abajo, sin offset X */
+    transform: translate(0, 100vh) translateZ(0);
   }
 
+  /* apilado consistente: cada carta 60px más abajo que la anterior, de modo
+     que las cartas previas dejan ver una franja superior de ~60px (sin jitter) */
   .card.is-stacked {
-    /* sin offset X; offset Y reducido a ~±10px (la mitad del ±20 del JS) */
-    transform: translate(0, calc(-50% + var(--y, 0px) * 0.5));
+    transform: translate(0, 0);
+  }
+  .cards .card:nth-child(2).is-stacked {
+    transform: translate(0, 60px);
+  }
+  .cards .card:nth-child(3).is-stacked {
+    transform: translate(0, 120px);
+  }
+  .cards .card:nth-child(4).is-stacked {
+    transform: translate(0, 180px);
+  }
+  .cards .card:nth-child(5).is-stacked {
+    transform: translate(0, 240px);
+  }
+  .cards .card:nth-child(6).is-stacked {
+    transform: translate(0, 300px);
   }
 
   /* solo la carta del tope es la activa: color + CTA visible (no hay hover en touch) */

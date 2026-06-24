@@ -234,6 +234,13 @@
   let mobileDescTimer = null;
   function syncMobileActive() {
     if (!mobileMQ.matches) return;
+    // Fix 1: quitar la clase activa de cualquier carta que la tenga (vuelven a grayscale)
+    // antes de asignarla únicamente a la nueva carta del tope.
+    cardEls.forEach((c, idx) => {
+      if (idx !== revealed - 1) c.classList.remove("is-top");
+    });
+    if (revealed > 0) cardEls[revealed - 1].classList.add("is-top");
+
     hideCardInfo(); // fade out de la descripción anterior
     clearTimeout(mobileDescTimer);
     if (revealed > 0) {
@@ -294,6 +301,24 @@
   // --- scroll en estado liberado: desvanecer stage y resetear al volver al tope ---
   let hasLeftTop = false; // ¿el usuario se alejó del tope estando liberado?
   function onScroll() {
+    // Fix 3 (mobile): al entrar el footer al viewport, desactivar la carta activa
+    if (window.innerWidth <= 768 && revealed > 0) {
+      const footer = document.getElementById("footer");
+      if (footer) {
+        const footerInView =
+          footer.getBoundingClientRect().top < window.innerHeight;
+        const top = cardEls[revealed - 1];
+        if (footerInView && top.classList.contains("is-top")) {
+          cardEls.forEach((c) => c.classList.remove("is-top"));
+          hideCardInfo();
+          clearTimeout(mobileDescTimer);
+        } else if (!footerInView && !top.classList.contains("is-top")) {
+          top.classList.add("is-top");
+          showCardInfo(data[revealed - 1]);
+        }
+      }
+    }
+
     updateArrows();
     if (locked) return;
     if (window.scrollY > 40) hasLeftTop = true;
