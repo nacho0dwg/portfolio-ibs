@@ -160,6 +160,7 @@
     revealed++;
     updateTopCard();
     setLogoProgress(revealed / total);
+    syncMobileActive();
 
     window.setTimeout(() => {
       animating = false;
@@ -178,6 +179,7 @@
     hideCardInfo();
     if (revealed > 0) {
       setAnchor(data[revealed - 1]);
+      syncMobileActive();
       if (locked === false) lock();
     } else {
       resetToInitial(); // de vuelta al tope: estado inicial exacto
@@ -225,6 +227,21 @@
   function hideCardInfo() {
     hideGhost();
     cardDesc.classList.remove("is-visible");
+  }
+
+  // --- mobile: la descripción sigue a la carta del tope, con fade al cambiar ---
+  const mobileMQ = window.matchMedia("(max-width: 768px)");
+  let mobileDescTimer = null;
+  function syncMobileActive() {
+    if (!mobileMQ.matches) return;
+    hideCardInfo(); // fade out de la descripción anterior
+    clearTimeout(mobileDescTimer);
+    if (revealed > 0) {
+      // espera al fade out antes de mostrar la nueva
+      mobileDescTimer = window.setTimeout(() => {
+        if (mobileMQ.matches && revealed > 0) showCardInfo(data[revealed - 1]);
+      }, 280);
+    }
   }
 
   cardEls.forEach((card, i) => {
